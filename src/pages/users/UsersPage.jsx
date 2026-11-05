@@ -16,6 +16,8 @@ import {
   MessageSquare,
   MessageCircle,
   Camera,
+  Send,
+  Music2,
   Coins,
   Calendar,
   X,
@@ -27,6 +29,7 @@ import Modal from "../../components/common/Modal";
 import WhatsItemsModal from "./WhatsItemsModal";
 import MessengerItemsModal from "./Messengeritemsmodal";
 import InstagramItemsModal from "./Instagramitemsmodal";
+import PlatformAccountsModal from "./PlatformAccountsModal";
 import "./UsersPage.css";
 
 // Live API endpoint. Passed as an absolute URL so it hits this host
@@ -146,6 +149,8 @@ export function UsersPage() {
   const [whatsItemsUser, setWhatsItemsUser] = useState(null);
   const [messengerItemsUser, setMessengerItemsUser] = useState(null);
   const [instagramItemsUser, setInstagramItemsUser] = useState(null);
+  const [telegramItemsUser, setTelegramItemsUser] = useState(null);
+  const [tiktokItemsUser, setTiktokItemsUser] = useState(null);
   const [editLoading, setEditLoading] = useState(false);
 
   const emptyForm = {
@@ -477,6 +482,22 @@ export function UsersPage() {
                           </button>
                           <button
                             type="button"
+                            className="action-icon-btn"
+                            title="View Telegram Bots"
+                            onClick={() => setTelegramItemsUser(user)}
+                          >
+                            <Send size={16} />
+                          </button>
+                          <button
+                            type="button"
+                            className="action-icon-btn"
+                            title="View TikTok Accounts"
+                            onClick={() => setTiktokItemsUser(user)}
+                          >
+                            <Music2 size={16} />
+                          </button>
+                          <button
+                            type="button"
                             className="action-icon-btn edit-btn"
                             title="Edit user"
                             onClick={() => handleOpenEdit(user)}
@@ -763,6 +784,20 @@ export function UsersPage() {
         isOpen={Boolean(instagramItemsUser)}
         onClose={() => setInstagramItemsUser(null)}
         user={instagramItemsUser}
+      />
+
+      <PlatformAccountsModal
+        isOpen={Boolean(telegramItemsUser)}
+        onClose={() => setTelegramItemsUser(null)}
+        user={telegramItemsUser}
+        platform="telegram"
+      />
+
+      <PlatformAccountsModal
+        isOpen={Boolean(tiktokItemsUser)}
+        onClose={() => setTiktokItemsUser(null)}
+        user={tiktokItemsUser}
+        platform="tiktok"
       />
     </div>
   );

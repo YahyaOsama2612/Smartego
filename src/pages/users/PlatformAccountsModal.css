@@ -1,0 +1,30 @@
+.platform-accounts-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.platform-accounts-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #b42318;
+  background: #fef3f2;
+  font-size: 13px;
+}
+
+.platform-accounts-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 12px;
+  color: var(--text-secondary, #667085);
+  text-align: center;
+}
+
+.platform-accounts-empty p {
+  margin: 0;
+}

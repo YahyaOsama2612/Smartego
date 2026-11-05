@@ -40,7 +40,8 @@ const emptyCreateForm = {
     page_name: "",
     status: "active",
     ai_context: "",
-    website_url: ""
+    website_url: "",
+    api_link: ""
 };
 
 const emptyEditForm = {
@@ -51,7 +52,8 @@ const emptyEditForm = {
     ai_file: "",
     android_link: "",
     ios_link: "",
-    website_url: ""
+    website_url: "",
+    api_link: ""
 };
 
 export default function MessengerItemsModal({ isOpen, onClose, user }) {
@@ -228,7 +230,8 @@ export default function MessengerItemsModal({ isOpen, onClose, user }) {
             ai_file: item.ai_file || "",
             android_link: item.android_link || "",
             ios_link: item.ios_link || "",
-            website_url: item.website_url || ""
+            website_url: item.website_url || "",
+            api_link: item.api_link || ""
         });
     };
 
@@ -290,6 +293,7 @@ export default function MessengerItemsModal({ isOpen, onClose, user }) {
                                         <th>ID</th>
                                         <th>Page</th>
                                         <th>Verify Token</th>
+                                        <th>API Link</th>
                                         <th>Status</th>
                                         <th>Msgs Sent</th>
                                         <th>Total Tokens</th>
@@ -309,6 +313,9 @@ export default function MessengerItemsModal({ isOpen, onClose, user }) {
                                             </td>
                                             <td>
                                                 <span className="truncate-text" title={item.verify_token}>{item.verify_token || "—"}</span>
+                                            </td>
+                                            <td>
+                                                <span className="truncate-text" title={item.api_link}>{item.api_link || "—"}</span>
                                             </td>
                                             <td>
                                                 <span className={`status-pill ${item.status === "active" ? "status-active" : "status-pending"}`}>
@@ -390,6 +397,7 @@ export default function MessengerItemsModal({ isOpen, onClose, user }) {
                     </div>
                     <Input label="AI Context" name="ai_context" value={createForm.ai_context} onChange={(e) => setCreateForm({ ...createForm, ai_context: e.target.value })} />
                     <Input label="Website URL" name="website_url" value={createForm.website_url} onChange={(e) => setCreateForm({ ...createForm, website_url: e.target.value })} />
+                    <Input label="API Link" name="api_link" type="url" value={createForm.api_link} onChange={(e) => setCreateForm({ ...createForm, api_link: e.target.value })} />
                 </form>
             </Modal>
 
@@ -427,6 +435,7 @@ export default function MessengerItemsModal({ isOpen, onClose, user }) {
                     <Input label="Android Link" name="android_link" value={editForm.android_link} onChange={(e) => setEditForm({ ...editForm, android_link: e.target.value })} />
                     <Input label="iOS Link" name="ios_link" value={editForm.ios_link} onChange={(e) => setEditForm({ ...editForm, ios_link: e.target.value })} />
                     <Input label="Website URL" name="website_url" value={editForm.website_url} onChange={(e) => setEditForm({ ...editForm, website_url: e.target.value })} />
+                    <Input label="API Link" name="api_link" type="url" value={editForm.api_link} onChange={(e) => setEditForm({ ...editForm, api_link: e.target.value })} />
                     <Input label="AI Context" name="ai_context" value={editForm.ai_context} onChange={(e) => setEditForm({ ...editForm, ai_context: e.target.value })} />
                     <div className="form-field">
                         <label className="form-label">AI File (Optional)</label>

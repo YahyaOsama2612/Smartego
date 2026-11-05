@@ -58,7 +58,8 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
     auto_request_code: true,
     code_method: "SMS",
     ai_context: "",
-    ai_file: ""
+    ai_file: "",
+    api_link: ""
   });
 
   const [requestForm, setRequestForm] = useState({ code_method: "SMS", language: "en_US" });
@@ -70,7 +71,8 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
     website_url: "",
     phone_status: "pending_otp",
     ai_context: "",
-    ai_file: ""
+    ai_file: "",
+    api_link: ""
   });
   const [editAiFile, setEditAiFile] = useState(null); // newly selected File for ai_file upload
   const [editAiFilePreviewUrl, setEditAiFilePreviewUrl] = useState(null);
@@ -136,7 +138,8 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
         auto_request_code: true,
         code_method: "SMS",
         ai_context: "",
-        ai_file: ""
+        ai_file: "",
+        api_link: ""
       });
       await fetchItems();
     } catch (err) {
@@ -246,7 +249,8 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
       website_url: item.website_url || "",
       phone_status: item.phone_status || "pending_otp",
       ai_context: item.ai_context || "",
-      ai_file: item.ai_file || ""
+      ai_file: item.ai_file || "",
+      api_link: item.api_link || ""
     });
     setEditAiFile(null);
     setEditItem(item);
@@ -288,6 +292,7 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
                     <th>ID</th>
                     <th>Phone</th>
                     <th>WABA ID</th>
+                    <th>API Link</th>
                     <th>Status</th>
                     <th>Total Tokens</th>
                     <th>Verified At</th>
@@ -301,6 +306,9 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
                       <td>{item.phone || "—"}</td>
                       <td>
                         <span className="truncate-text" title={item.waba_id}>{item.waba_id || "—"}</span>
+                      </td>
+                      <td>
+                        <span className="truncate-text" title={item.api_link}>{item.api_link || "—"}</span>
                       </td>
                       <td>
                         <span className={`status-pill ${item.phone_status === 'connected' || item.phone_status === 'APPROVED' ? 'status-active' : 'status-pending'}`}>
@@ -405,6 +413,7 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
             </select>
           </div>
           <Input label="AI Context" name="ai_context" value={createForm.ai_context} onChange={(e) => setCreateForm({ ...createForm, ai_context: e.target.value })} />
+          <Input label="API Link" name="api_link" type="url" value={createForm.api_link} onChange={(e) => setCreateForm({ ...createForm, api_link: e.target.value })} />
           <Input label="Website URL" name="website_url" value={createForm.website_url} onChange={(e) => setCreateForm({ ...createForm, website_url: e.target.value })} />
         </form>
       </Modal>
@@ -488,6 +497,7 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
           <Input label="Android Link" name="android_link" value={editForm.android_link} onChange={(e) => setEditForm({ ...editForm, android_link: e.target.value })} />
           <Input label="iOS Link" name="ios_link" value={editForm.ios_link} onChange={(e) => setEditForm({ ...editForm, ios_link: e.target.value })} />
           <Input label="Website URL" name="website_url" value={editForm.website_url} onChange={(e) => setEditForm({ ...editForm, website_url: e.target.value })} />
+          <Input label="API Link" name="api_link" type="url" value={editForm.api_link} onChange={(e) => setEditForm({ ...editForm, api_link: e.target.value })} />
           <Input label="AI Context" name="ai_context" value={editForm.ai_context} onChange={(e) => setEditForm({ ...editForm, ai_context: e.target.value })} />
           <div className="form-field">
             <label className="form-label">AI File (Optional)</label>
