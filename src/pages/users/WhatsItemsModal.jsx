@@ -163,6 +163,16 @@ function EcommerceSection({ form, setForm }) {
             }
             placeholder="https://example.com/api/order/reject"
           />
+          <Input
+            label="API Edit URL"
+            name="api_edit_url"
+            type="url"
+            value={form.api_edit_url || ""}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, api_edit_url: e.target.value }))
+            }
+            placeholder="https://example.com/api/order/edit"
+          />
         </div>
       )}
 
@@ -193,7 +203,8 @@ const DEFAULT_CREATE_FORM = {
   client_secret: "",
   custom_api_key: "",
   api_confirm_url: "",
-  api_reject_url: ""
+  api_reject_url: "",
+  api_edit_url: ""
 };
 
 const DEFAULT_EDIT_FORM = {
@@ -212,7 +223,8 @@ const DEFAULT_EDIT_FORM = {
   client_secret: "",
   custom_api_key: "",
   api_confirm_url: "",
-  api_reject_url: ""
+  api_reject_url: "",
+  api_edit_url: ""
 };
 
 export default function WhatsItemsModal({ isOpen, onClose, user }) {
@@ -443,7 +455,8 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
       client_secret: item.client_secret || "",
       custom_api_key: item.custom_api_key || "",
       api_confirm_url: item.api_confirm_url || "",
-      api_reject_url: item.api_reject_url || ""
+      api_reject_url: item.api_reject_url || "",
+      api_edit_url: item.api_edit_url || ""
     });
     setEditAiFile(null);
     setEditItem(item);
@@ -539,7 +552,9 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
                           )}
                         </td>
                         <td>
-                          <span className="truncate-text" title={item.api_link}>{item.api_link || "—"}</span>
+                          <span className="truncate-text" title={item.api_edit_url || item.api_link || item.api_confirm_url || item.api_reject_url}>
+                            {item.api_edit_url || item.api_link || item.api_confirm_url || item.api_reject_url || "—"}
+                          </span>
                         </td>
                         <td>
                           <span className={`status-pill ${item.phone_status === 'connected' || item.phone_status === 'APPROVED' ? 'status-active' : 'status-pending'}`}>
