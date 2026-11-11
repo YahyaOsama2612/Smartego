@@ -159,8 +159,7 @@ export function UsersPage() {
     phone: "",
     password: "",
     restuarant_name: "",
-    auto_request_code: true,
-    code_method: "SMS",
+  
   };
 
   // Form states
@@ -179,8 +178,7 @@ export function UsersPage() {
     phone: user.phone || "",
     password: "",
     restuarant_name: user.restuarant_name || "",
-    auto_request_code: user.auto_request_code ?? true,
-    code_method: user.code_method || "SMS",
+   
   });
 
   const handleOpenEdit = async (user) => {
@@ -230,8 +228,7 @@ export function UsersPage() {
       restuarant_name: formData.restuarant_name,
       name: formData.name,
       email: formData.email,
-      auto_request_code: Boolean(formData.auto_request_code),
-      code_method: formData.code_method,
+    
     };
     if (editingUser && !payload.password) {
       delete payload.password;
@@ -645,48 +642,9 @@ export function UsersPage() {
             required={!editingUser}
           />
 
-          <Input
-            label="Restaurant Name"
-            name="restuarant_name"
-            value={formData.restuarant_name}
-            onChange={(e) =>
-              setFormData((prev) => ({
-                ...prev,
-                restuarant_name: e.target.value,
-              }))
-            }
-            placeholder="e.g. Smart Ego Diner"
-          />
+         
 
-          <div className="form-field">
-            <label className="form-label">Auto Request Code</label>
-            <select
-              value={formData.auto_request_code.toString()}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, auto_request_code: e.target.value === "true" }))
-              }
-              className="input-control"
-            >
-              <option value="true">Yes</option>
-              <option value="false">No</option>
-            </select>
-          </div>
-
-          <div className="form-field">
-            <label className="form-label">Code Method</label>
-            <select
-              value={formData.code_method}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, code_method: e.target.value }))
-              }
-              className="input-control"
-            >
-              <option value="SMS">SMS</option>
-              <option value="WHATSAPP">WhatsApp</option>
-              <option value="EMAIL">Email</option>
-            </select>
-          </div>
-
+         
           {editingUser && (
             <div className="readonly-info-grid">
               <div className="readonly-info-item">

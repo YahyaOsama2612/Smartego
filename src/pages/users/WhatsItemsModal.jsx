@@ -1,5 +1,16 @@
 import React, { useState, useEffect } from "react";
-import { MessageSquare, RefreshCw, AlertCircle, Plus, Send, Key, Edit2, Trash2, Coins } from "lucide-react";
+import {
+  MessageSquare,
+  RefreshCw,
+  AlertCircle,
+  Plus,
+  Send,
+  Key,
+  Edit2,
+  Trash2,
+  Coins,
+  ShoppingBag
+} from "lucide-react";
 import Modal from "../../components/common/Modal";
 import Button from "../../components/common/Button";
 import Input from "../../components/common/Input";
@@ -29,6 +40,181 @@ const resolveFileUrl = (path) => {
   return `${FILE_STORAGE_BASE_URL}/${String(path).replace(/^\/+/, "")}`;
 };
 
+function EcommerceSection({ form, setForm }) {
+  const isShopify = form.ecommerce_platform === "shopify";
+  const isCustom = form.ecommerce_platform === "custom";
+  const isWooCommerce =
+    form.ecommerce_platform === "wooCommerce" || form.ecommerce_platform === "woocommerce";
+
+  return (
+    <div className="ecommerce-section-card">
+      <div className="ecommerce-section-header">
+        <div className="ecommerce-title-wrap">
+          <ShoppingBag size={18} className="ecommerce-header-icon" />
+          <div>
+            <div className="ecommerce-title">Order Confirmation & E-Commerce</div>
+            <div className="ecommerce-subtitle">إعدادات تأكيد الطلب والربط مع المتاجر الإلكترونية</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="switch-row-container">
+        <div className="switch-info">
+          <span className="switch-title">Order Confirmation</span>
+          <span className="switch-desc">
+            {form.order_confirmation_enabled
+              ? "تفعيل الإرسال (Order confirmation sending is active)"
+              : "إيقاف الإرسال (Order confirmation sending is paused)"}
+          </span>
+        </div>
+        <label className="toggle-switch-btn" title="تفعيل أو إيقاف الإرسال">
+          <input
+            type="checkbox"
+            checked={Boolean(form.order_confirmation_enabled)}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, order_confirmation_enabled: e.target.checked }))
+            }
+          />
+          <span className="toggle-slider" />
+        </label>
+      </div>
+
+      <div className="form-field">
+        <label className="form-label">E-Commerce Platform (منصة المتجر)</label>
+        <select
+          className="input-control"
+          value={form.ecommerce_platform || ""}
+          onChange={(e) =>
+            setForm((prev) => ({ ...prev, ecommerce_platform: e.target.value }))
+          }
+        >
+          <option value="">None / Not Selected</option>
+          <option value="shopify">Shopify</option>
+          <option value="wooCommerce">WooCommerce</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+
+      {isShopify && (
+        <div className="platform-specific-card">
+          <div className="platform-card-header">Shopify Settings</div>
+          <Input
+            label="Shopify Access Token"
+            name="shopify_access_token"
+            type="password"
+            value={form.shopify_access_token || ""}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, shopify_access_token: e.target.value }))
+            }
+            placeholder="shpat_..."
+          />
+          <Input
+            label="Client ID"
+            name="client_id"
+            value={form.client_id || ""}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, client_id: e.target.value }))
+            }
+            placeholder="Shopify Client ID"
+          />
+          <Input
+            label="Client Secret"
+            name="client_secret"
+            type="password"
+            value={form.client_secret || ""}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, client_secret: e.target.value }))
+            }
+            placeholder="Shopify Client Secret"
+          />
+        </div>
+      )}
+
+      {isCustom && (
+        <div className="platform-specific-card">
+          <div className="platform-card-header">Custom API Settings</div>
+          <Input
+            label="Custom API Key"
+            name="custom_api_key"
+            type="password"
+            value={form.custom_api_key || ""}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, custom_api_key: e.target.value }))
+            }
+            placeholder="Custom API Key"
+          />
+          <Input
+            label="API Confirm URL"
+            name="api_confirm_url"
+            type="url"
+            value={form.api_confirm_url || ""}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, api_confirm_url: e.target.value }))
+            }
+            placeholder="https://example.com/api/order/confirm"
+          />
+          <Input
+            label="API Reject URL"
+            name="api_reject_url"
+            type="url"
+            value={form.api_reject_url || ""}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, api_reject_url: e.target.value }))
+            }
+            placeholder="https://example.com/api/order/reject"
+          />
+        </div>
+      )}
+
+      {isWooCommerce && (
+        <div className="platform-info-banner">
+          WooCommerce standard store integration active.
+        </div>
+      )}
+    </div>
+  );
+}
+
+const DEFAULT_CREATE_FORM = {
+  phone: "",
+  verified_name: "",
+  android_link: "",
+  ios_link: "",
+  website_url: "",
+  auto_request_code: true,
+  code_method: "SMS",
+  ai_context: "",
+  ai_file: "",
+  api_link: "",
+  order_confirmation_enabled: false,
+  ecommerce_platform: "",
+  shopify_access_token: "",
+  client_id: "",
+  client_secret: "",
+  custom_api_key: "",
+  api_confirm_url: "",
+  api_reject_url: ""
+};
+
+const DEFAULT_EDIT_FORM = {
+  phone: "",
+  android_link: "",
+  ios_link: "",
+  website_url: "",
+  phone_status: "pending_otp",
+  ai_context: "",
+  ai_file: "",
+  api_link: "",
+  order_confirmation_enabled: false,
+  ecommerce_platform: "",
+  shopify_access_token: "",
+  client_id: "",
+  client_secret: "",
+  custom_api_key: "",
+  api_confirm_url: "",
+  api_reject_url: ""
+};
+
 export default function WhatsItemsModal({ isOpen, onClose, user }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -49,31 +235,10 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
   const [confirmDeleteItem, setConfirmDeleteItem] = useState(null);
 
   // Form States
-  const [createForm, setCreateForm] = useState({
-    phone: "",
-    verified_name: "",
-    android_link: "",
-    ios_link: "",
-    website_url: "",
-    auto_request_code: true,
-    code_method: "SMS",
-    ai_context: "",
-    ai_file: "",
-    api_link: ""
-  });
-
+  const [createForm, setCreateForm] = useState(DEFAULT_CREATE_FORM);
   const [requestForm, setRequestForm] = useState({ code_method: "SMS", language: "en_US" });
   const [verifyForm, setVerifyForm] = useState({ code: "", pin: "" });
-  const [editForm, setEditForm] = useState({
-    phone: "",
-    android_link: "",
-    ios_link: "",
-    website_url: "",
-    phone_status: "pending_otp",
-    ai_context: "",
-    ai_file: "",
-    api_link: ""
-  });
+  const [editForm, setEditForm] = useState(DEFAULT_EDIT_FORM);
   const [editAiFile, setEditAiFile] = useState(null); // newly selected File for ai_file upload
   const [editAiFilePreviewUrl, setEditAiFilePreviewUrl] = useState(null);
 
@@ -123,24 +288,38 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
     }
   };
 
+  const handleToggleOrderConfirmation = async (item) => {
+    const isCurrentlyEnabled = Boolean(
+      item.order_confirmation_enabled === true ||
+      item.order_confirmation_enabled === 1 ||
+      item.order_confirmation_enabled === "1" ||
+      item.order_confirmation_enabled === "true"
+    );
+    const nextState = !isCurrentlyEnabled;
+    setActionLoading(`toggle-${item.id}`);
+    try {
+      await axiosClient.put(`/admin/users/${user.id}/whats-items/${item.id}`, {
+        ...item,
+        order_confirmation_enabled: nextState
+      });
+      setItems((prev) =>
+        prev.map((it) => (it.id === item.id ? { ...it, order_confirmation_enabled: nextState } : it))
+      );
+      showNotice("success", `Order confirmation ${nextState ? "enabled" : "disabled"} successfully!`);
+    } catch (err) {
+      showNotice("error", err?.response?.data?.message || err?.message || "Failed to update order confirmation status");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   const handleCreate = async (e) => {
     e.preventDefault();
     setActionLoading("create");
     try {
       await axiosClient.post(`/admin/users/${user.id}/whats-items`, createForm);
       setIsCreateOpen(false);
-      setCreateForm({
-        phone: "",
-        verified_name: "",
-        android_link: "",
-        ios_link: "",
-        website_url: "",
-        auto_request_code: true,
-        code_method: "SMS",
-        ai_context: "",
-        ai_file: "",
-        api_link: ""
-      });
+      setCreateForm(DEFAULT_CREATE_FORM);
       await fetchItems();
     } catch (err) {
       showNotice("error", err?.response?.data?.message || err?.message || "Failed to add WhatsApp number");
@@ -196,17 +375,18 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
         const formData = new FormData();
         Object.entries(editForm).forEach(([key, value]) => {
           if (key === "ai_file") return; // sent as file below
-          formData.append(key, value ?? "");
+          if (typeof value === "boolean") {
+            formData.append(key, value ? "1" : "0");
+          } else {
+            formData.append(key, value ?? "");
+          }
         });
         formData.append("ai_file", editAiFile);
-        // Some backends (e.g. Laravel) only parse multipart bodies on POST,
-        // using method-spoofing for PUT/PATCH. Sending _method covers that
-        // case; harmless if the backend doesn't need it.
         formData.append("_method", "PUT");
         await axiosClient.post(
           `/admin/users/${user.id}/whats-items/${editItem.id}`,
           formData,
-          { headers: { "Content-Type": undefined } } // let the browser set the multipart boundary
+          { headers: { "Content-Type": undefined } }
         );
       } else {
         await axiosClient.put(`/admin/users/${user.id}/whats-items/${editItem.id}`, editForm);
@@ -250,7 +430,20 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
       phone_status: item.phone_status || "pending_otp",
       ai_context: item.ai_context || "",
       ai_file: item.ai_file || "",
-      api_link: item.api_link || ""
+      api_link: item.api_link || "",
+      order_confirmation_enabled: Boolean(
+        item.order_confirmation_enabled === true ||
+        item.order_confirmation_enabled === 1 ||
+        item.order_confirmation_enabled === "1" ||
+        item.order_confirmation_enabled === "true"
+      ),
+      ecommerce_platform: item.ecommerce_platform || "",
+      shopify_access_token: item.shopify_access_token || "",
+      client_id: item.client_id || "",
+      client_secret: item.client_secret || "",
+      custom_api_key: item.custom_api_key || "",
+      api_confirm_url: item.api_confirm_url || "",
+      api_reject_url: item.api_reject_url || ""
     });
     setEditAiFile(null);
     setEditItem(item);
@@ -262,6 +455,7 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
         isOpen={isOpen && !isCreateOpen && !requestItem && !verifyItem && !editItem}
         onClose={onClose}
         title={user ? `WhatsApp List for ${user.name || user.email}` : "WhatsApp List"}
+        maxWidth="1050px"
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>Close</Button>
@@ -292,6 +486,8 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
                     <th>ID</th>
                     <th>Phone</th>
                     <th>WABA ID</th>
+                    <th>Order Conf.</th>
+                    <th>Platform</th>
                     <th>API Link</th>
                     <th>Status</th>
                     <th>Total Tokens</th>
@@ -300,81 +496,117 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {items.map((item) => (
-                    <tr key={item.id} className="table-row">
-                      <td>#{item.id}</td>
-                      <td>{item.phone || "—"}</td>
-                      <td>
-                        <span className="truncate-text" title={item.waba_id}>{item.waba_id || "—"}</span>
-                      </td>
-                      <td>
-                        <span className="truncate-text" title={item.api_link}>{item.api_link || "—"}</span>
-                      </td>
-                      <td>
-                        <span className={`status-pill ${item.phone_status === 'connected' || item.phone_status === 'APPROVED' ? 'status-active' : 'status-pending'}`}>
-                          {item.phone_status || "—"}
-                        </span>
-                      </td>
-                      <td>
-                        <span className="tokens-badge" title="Total Tokens">
-                          <Coins size={13} />
-                          {Number(item.total_tokens ?? 0).toLocaleString()}
-                        </span>
-                      </td>
-                      <td>{formatDate(item.phone_verified_at)}</td>
-                      <td>
-                        <div className="actions-cell">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            title="Sync Meta Status"
-                            isLoading={actionLoading === `sync-${item.id}`}
-                            onClick={() => handleSyncMeta(item.id)}
+                  {items.map((item) => {
+                    const isConfirmationEnabled = Boolean(
+                      item.order_confirmation_enabled === true ||
+                      item.order_confirmation_enabled === 1 ||
+                      item.order_confirmation_enabled === "1" ||
+                      item.order_confirmation_enabled === "true"
+                    );
+                    const platform = item.ecommerce_platform;
+                    const isToggling = actionLoading === `toggle-${item.id}`;
+
+                    return (
+                      <tr key={item.id} className="table-row">
+                        <td>#{item.id}</td>
+                        <td>{item.phone || "—"}</td>
+                        <td>
+                          <span className="truncate-text" title={item.waba_id}>{item.waba_id || "—"}</span>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className={`table-switch-btn ${isConfirmationEnabled ? "active" : ""}`}
+                            onClick={() => handleToggleOrderConfirmation(item)}
                             disabled={actionLoading !== null}
+                            title={isConfirmationEnabled ? "Click to disable order confirmation" : "Click to enable order confirmation"}
                           >
-                            <RefreshCw size={14} />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            title="Request Code"
-                            onClick={() => setRequestItem(item)}
-                            disabled={actionLoading !== null}
-                          >
-                            <Send size={14} />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            title="Verify Code"
-                            onClick={() => setVerifyItem(item)}
-                            disabled={actionLoading !== null}
-                          >
-                            <Key size={14} />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            title="Edit Item"
-                            onClick={() => openEditModal(item)}
-                            disabled={actionLoading !== null}
-                          >
-                            <Edit2 size={14} />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            title="Delete Item"
-                            isLoading={actionLoading === `delete-${item.id}`}
-                            onClick={() => handleDelete(item.id)}
-                            disabled={actionLoading !== null}
-                          >
-                            <Trash2 size={14} />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                            {isToggling ? (
+                              <RefreshCw size={11} className="spin-icon" />
+                            ) : (
+                              <span className="table-switch-thumb" />
+                            )}
+                            <span>{isConfirmationEnabled ? "Enabled" : "Disabled"}</span>
+                          </button>
+                        </td>
+                        <td>
+                          {platform ? (
+                            <span className={`platform-badge platform-${platform.toLowerCase()}`}>
+                              {platform === "wooCommerce" ? "WooCommerce" : platform}
+                            </span>
+                          ) : (
+                            <span style={{ color: "var(--text-muted)" }}>—</span>
+                          )}
+                        </td>
+                        <td>
+                          <span className="truncate-text" title={item.api_link}>{item.api_link || "—"}</span>
+                        </td>
+                        <td>
+                          <span className={`status-pill ${item.phone_status === 'connected' || item.phone_status === 'APPROVED' ? 'status-active' : 'status-pending'}`}>
+                            {item.phone_status || "—"}
+                          </span>
+                        </td>
+                        <td>
+                          <span className="tokens-badge" title="Total Tokens">
+                            <Coins size={13} />
+                            {Number(item.total_tokens ?? 0).toLocaleString()}
+                          </span>
+                        </td>
+                        <td>{formatDate(item.phone_verified_at)}</td>
+                        <td>
+                          <div className="actions-cell">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              title="Sync Meta Status"
+                              isLoading={actionLoading === `sync-${item.id}`}
+                              onClick={() => handleSyncMeta(item.id)}
+                              disabled={actionLoading !== null}
+                            >
+                              <RefreshCw size={14} />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              title="Request Code"
+                              onClick={() => setRequestItem(item)}
+                              disabled={actionLoading !== null}
+                            >
+                              <Send size={14} />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              title="Verify Code"
+                              onClick={() => setVerifyItem(item)}
+                              disabled={actionLoading !== null}
+                            >
+                              <Key size={14} />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              title="Edit Item"
+                              onClick={() => openEditModal(item)}
+                              disabled={actionLoading !== null}
+                            >
+                              <Edit2 size={14} />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              title="Delete Item"
+                              isLoading={actionLoading === `delete-${item.id}`}
+                              onClick={() => handleDelete(item.id)}
+                              disabled={actionLoading !== null}
+                            >
+                              <Trash2 size={14} />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -387,6 +619,7 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
         title="Add New WhatsApp Number"
+        maxWidth="640px"
         footer={
           <>
             <Button variant="secondary" onClick={() => setIsCreateOpen(false)}>Cancel</Button>
@@ -415,6 +648,9 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
           <Input label="AI Context" name="ai_context" value={createForm.ai_context} onChange={(e) => setCreateForm({ ...createForm, ai_context: e.target.value })} />
           <Input label="API Link" name="api_link" type="url" value={createForm.api_link} onChange={(e) => setCreateForm({ ...createForm, api_link: e.target.value })} />
           <Input label="Website URL" name="website_url" value={createForm.website_url} onChange={(e) => setCreateForm({ ...createForm, website_url: e.target.value })} />
+
+          {/* E-COMMERCE & ORDER CONFIRMATION */}
+          <EcommerceSection form={createForm} setForm={setCreateForm} />
         </form>
       </Modal>
 
@@ -476,6 +712,7 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
         isOpen={Boolean(editItem)}
         onClose={() => { setEditItem(null); setEditAiFile(null); }}
         title="Edit WhatsApp Number"
+        maxWidth="640px"
         footer={
           <>
             <Button variant="secondary" onClick={() => { setEditItem(null); setEditAiFile(null); }}>Cancel</Button>
@@ -516,6 +753,9 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
               </a>
             ) : null}
           </div>
+
+          {/* E-COMMERCE & ORDER CONFIRMATION */}
+          <EcommerceSection form={editForm} setForm={setEditForm} />
         </form>
       </Modal>
 
