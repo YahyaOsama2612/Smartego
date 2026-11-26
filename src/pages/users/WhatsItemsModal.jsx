@@ -9,7 +9,8 @@ import {
   Edit2,
   Trash2,
   Coins,
-  ShoppingBag
+  ShoppingBag,
+  Package as PackageIcon
 } from "lucide-react";
 import Modal from "../../components/common/Modal";
 import Button from "../../components/common/Button";
@@ -245,6 +246,9 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
 
   // Confirm dialog (replaces window.confirm)
   const [confirmDeleteItem, setConfirmDeleteItem] = useState(null);
+  const [activationItem, setActivationItem] = useState(null);
+  const [packages, setPackages] = useState([]);
+  const [activationPackageId, setActivationPackageId] = useState("");
 
   // Form States
   const [createForm, setCreateForm] = useState(DEFAULT_CREATE_FORM);
@@ -267,6 +271,7 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
   useEffect(() => {
     if (isOpen && user) {
       fetchItems();
+      fetchPackages();
     } else {
       setItems([]);
       setError(null);
@@ -285,6 +290,58 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
       setError(err?.response?.data?.message || err?.message || "Failed to fetch WhatsApp items");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchPackages = async () => {
+    try {
+      const res = await axiosClient.get("/admin/packages", {
+        params: { paginate: false, per_page: 100 },
+      });
+      const data = res?.data?.data;
+      const list = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.data)
+          ? data.data
+          : Array.isArray(res?.data)
+            ? res.data
+            : [];
+      setPackages(list);
+    } catch (err) {
+      showNotice("error", err?.response?.data?.message || "Failed to load packages");
+    }
+  };
+
+  const openActivationModal = (item) => {
+    setActivationItem(item);
+    setActivationPackageId("");
+  };
+
+  const handleActivatePackage = async (e) => {
+    e?.preventDefault();
+    if (!activationPackageId) return;
+    setActionLoading(`activate-${activationItem.id}`);
+    try {
+      const res = await axiosClient.post(
+        `/admin/users/${user.id}/whats-items/${activationItem.id}/activate-package`,
+        { package_id: Number(activationPackageId) },
+      );
+      await fetchItems();
+      setActivationItem(null);
+      setActivationPackageId("");
+      showNotice(
+        "success",
+        res?.data?.message || "Package activated successfully.",
+      );
+    } catch (err) {
+      showNotice(
+        "error",
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to activate package",
+      );
+    } finally {
+      setActionLoading(null);
     }
   };
 
@@ -573,6 +630,15 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
                             <Button
                               variant="outline"
                               size="sm"
+                              title="Activate Package"
+                              onClick={() => openActivationModal(item)}
+                              disabled={actionLoading !== null}
+                            >
+                              <PackageIcon size={14} />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
                               title="Sync Meta Status"
                               isLoading={actionLoading === `sync-${item.id}`}
                               onClick={() => handleSyncMeta(item.id)}
@@ -772,6 +838,60 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
           {/* E-COMMERCE & ORDER CONFIRMATION */}
           <EcommerceSection form={editForm} setForm={setEditForm} />
         </form>
+      </Modal>
+
+      {/* ACTIVATE PACKAGE MODAL */}
+      <Modal
+        isOpen={Boolean(activationItem)}
+        onClose={() => {
+          setActivationItem(null);
+          setActivationPackageId("");
+        }}
+        title={`Activate Package for ${activationItem?.phone || "WhatsApp Number"}`}
+        maxWidth="440px"
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setActivationItem(null);
+                setActivationPackageId("");
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              onClick={handleActivatePackage}
+              isLoading={actionLoading === `activate-${activationItem?.id}`}
+              disabled={!activationPackageId}
+            >
+              Activate
+            </Button>
+          </>
+        }
+      >
+        <div className="crud-form">
+          <div className="form-select-group">
+            <label className="form-select-label" htmlFor="activationPackage">
+              Package
+            </label>
+            <select
+              id="activationPackage"
+              className="form-select"
+              value={activationPackageId}
+              onChange={(e) => setActivationPackageId(e.target.value)}
+            >
+              <option value="">Select a package</option>
+              {packages.map((pkg) => (
+                <option key={pkg.id} value={pkg.id}>
+                  {pkg.name?.en || pkg.name?.ar || `Package #${pkg.id}`}
+                  {pkg.is_template ? " - Templates" : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </Modal>
 
       {/* NOTICE DIALOG (replaces window.alert) */}

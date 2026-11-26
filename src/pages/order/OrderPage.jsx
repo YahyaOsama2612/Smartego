@@ -231,18 +231,10 @@ export function OrdersPage() {
   const handleConfirmApprove = async () => {
     if (!approvingOrder) return;
     const ok = await runStatusAction(() => {
-      // All fields are optional — only send the ones the admin filled in.
-      // ai_file is a real upload, so this goes as multipart/form-data.
-      const body = new FormData();
-      if (approveForm.aiContext.trim())
-        body.append("ai_context", approveForm.aiContext.trim());
-      if (approveForm.websiteUrl.trim())
-        body.append("website_url", approveForm.websiteUrl.trim());
-      if (approveForm.aiFile) body.append("ai_file", approveForm.aiFile);
-
+      // The documented approval endpoint requires no request body.
       return axiosClient.post(
         `${ORDERS_ENDPOINT}/${approvingOrder.id}/approve`,
-        body,
+        {},
       );
     });
     if (ok) setApprovingOrder(null);

@@ -162,6 +162,7 @@ export function PackagesPage() {
     discountId: "",
     taxId: "",
     type: "all",
+    isTemplate: false,
   };
 
   // Form states
@@ -182,7 +183,8 @@ export function PackagesPage() {
     months: pkg.months ?? "",
     discountId: pkg.discount_id ?? "",
     taxId: pkg.tax_id ?? "",
-    type: ["face", "instagram", "all"].includes(pkg.type) ? pkg.type : "all",
+    type: ["whats", "face", "instagram", "all"].includes(pkg.type) ? pkg.type : "all",
+    isTemplate: Boolean(pkg.is_template),
   });
 
   const handleOpenEdit = async (pkg) => {
@@ -249,6 +251,7 @@ export function PackagesPage() {
       discount_id: formData.discountId ? Number(formData.discountId) : null,
       tax_id: formData.taxId ? Number(formData.taxId) : null,
       type: formData.type,
+      is_template: Boolean(formData.isTemplate),
     };
 
     try {
@@ -354,6 +357,9 @@ export function PackagesPage() {
                     <span className="package-card-type">
                       {TYPE_LABELS[pkg.type] || "WhatsApp"}
                     </span>
+                    {Boolean(pkg.is_template) && (
+                      <span className="type-tag type-fixed">Template Package</span>
+                    )}
                   </div>
                 </div>
 
@@ -579,6 +585,28 @@ export function PackagesPage() {
               {formErrors.type && (
                 <span className="form-error">{formErrors.type}</span>
               )}
+            </div>
+          </div>
+
+          <div className="form-row">
+            <div className="form-select-group">
+              <label className="form-select-label" htmlFor="isTemplate">
+                Package Category
+              </label>
+              <label style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <input
+                  id="isTemplate"
+                  type="checkbox"
+                  checked={formData.isTemplate}
+                  onChange={(e) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      isTemplate: e.target.checked,
+                    }))
+                  }
+                />
+                <span>Template messages package</span>
+              </label>
             </div>
           </div>
 
