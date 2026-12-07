@@ -201,6 +201,7 @@ export function OrdersPage() {
   const [rejectError, setRejectError] = useState("");
   const [statusLoading, setStatusLoading] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [approvalResult, setApprovalResult] = useState(null);
 
   // All three fields below are optional; ai_file is uploaded by the admin
   // via a file input.
@@ -217,9 +218,9 @@ export function OrdersPage() {
     setStatusLoading(true);
     setActionError("");
     try {
-      await request();
+      const response = await request();
       await load(page);
-      return true;
+      return response;
     } catch (err) {
       setActionError(errorMessage(err));
       return false;
@@ -230,14 +231,29 @@ export function OrdersPage() {
 
   const handleConfirmApprove = async () => {
     if (!approvingOrder) return;
-    const ok = await runStatusAction(() => {
-      // The documented approval endpoint requires no request body.
+    const response = await runStatusAction(() => {
+      const body = {};
+      if (approveForm.aiContext.trim()) body.ai_context = approveForm.aiContext.trim();
+      if (approveForm.websiteUrl.trim()) body.website_url = approveForm.websiteUrl.trim();
+      if (approveForm.aiFile) {
+        const formData = new FormData();
+        Object.entries(body).forEach(([key, value]) => formData.append(key, value));
+        formData.append("ai_file", approveForm.aiFile);
+        return axiosClient.post(
+          `${ORDERS_ENDPOINT}/${approvingOrder.id}/approve`,
+          formData,
+        );
+      }
       return axiosClient.post(
         `${ORDERS_ENDPOINT}/${approvingOrder.id}/approve`,
-        {},
+        body,
       );
     });
-    if (ok) setApprovingOrder(null);
+    if (response) {
+      const data = response?.data?.data ?? response?.data ?? null;
+      setApprovalResult(data);
+      setApprovingOrder(null);
+    }
   };
 
   const handleConfirmReject = async () => {
@@ -723,6 +739,32 @@ export function OrdersPage() {
             />
           </div>
         </div>
+      </Modal>
+
+      {/* APPROVAL RESULT */}
+      <Modal
+        isOpen={Boolean(approvalResult)}
+        onClose={() => setApprovalResult(null)}
+        title="Order Approved"
+        maxWidth="520px"
+        footer={
+          <Button variant="primary" onClick={() => setApprovalResult(null)}>
+            Close
+          </Button>
+        }
+      >
+        {approvalResult && (
+          <div className="crud-form">
+            <div className="subscriber-profile-grid">
+              <div><span>Regular messages</span><strong>{approvalResult.msg_number ?? "—"}</strong></div>
+              <div><span>Template messages</span><strong>{approvalResult.t_msg_number ?? "—"}</strong></div>
+              <div><span>Order confirmation messages</span><strong>{approvalResult.order_msg ?? "—"}</strong></div>
+              <div><span>Regular period</span><strong>{formatDate(approvalResult.start_date)} – {formatDate(approvalResult.end_date)}</strong></div>
+              <div><span>Template period</span><strong>{formatDate(approvalResult.t_start_date)} – {formatDate(approvalResult.t_end_date)}</strong></div>
+              <div><span>Order confirmation period</span><strong>{formatDate(approvalResult.order_start_date)} – {formatDate(approvalResult.order_end_date)}</strong></div>
+            </div>
+          </div>
+        )}
       </Modal>
 
       {/* REJECT MODAL */}

@@ -121,11 +121,19 @@ function AccountSection({ title, icon: Icon, items, kind }) {
                                         <span>Available messages: {displayValue(account.available_msgs)}</span>
                                         <span>Remaining messages: {displayValue(account.remaining_msgs)}</span>
                                         <span>Message number: {displayValue(account.msg_number)}</span>
+                                        <span>Template messages: {displayValue(account.t_msg_number)}</span>
+                                        <span>Order confirmation messages: {displayValue(account.order_msg)}</span>
                                         <span>
                                             Period: {formatDate(account.from)} – {formatDate(account.to)}
                                         </span>
                                         <span>
                                             Start: {formatDate(account.start_date)} · End: {formatDate(account.end_date)}
+                                        </span>
+                                        <span>
+                                            Template period: {formatDate(account.t_start_date)} – {formatDate(account.t_end_date)}
+                                        </span>
+                                        <span>
+                                            Order period: {formatDate(account.order_start_date)} – {formatDate(account.order_end_date)}
                                         </span>
                                         <span>Renewal: {formatDate(account.renewal_date)}</span>
                                     </div>

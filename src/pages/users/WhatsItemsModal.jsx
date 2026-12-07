@@ -326,6 +326,13 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
         `/admin/users/${user.id}/whats-items/${activationItem.id}/activate-package`,
         { package_id: Number(activationPackageId) },
       );
+      const responseData = res?.data?.data ?? res?.data ?? {};
+      const updatedItem = responseData.whats_item ?? responseData;
+      if (updatedItem?.id) {
+        setItems((prev) =>
+          prev.map((item) => (item.id === updatedItem.id ? { ...item, ...updatedItem } : item)),
+        );
+      }
       await fetchItems();
       setActivationItem(null);
       setActivationPackageId("");
@@ -560,6 +567,8 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
                     <th>Platform</th>
                     <th>API Link</th>
                     <th>Status</th>
+                    <th>Balances</th>
+                    <th>Order Period</th>
                     <th>Total Tokens</th>
                     <th>Verified At</th>
                     <th className="th-actions">Actions</th>
@@ -617,6 +626,19 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
                           <span className={`status-pill ${item.phone_status === 'connected' || item.phone_status === 'APPROVED' ? 'status-active' : 'status-pending'}`}>
                             {item.phone_status || "—"}
                           </span>
+                        </td>
+                        <td>
+                          <div title="Regular / template / order confirmation message balances">
+                            <div>Regular: {item.msg_number ?? "—"}</div>
+                            <div>Template: {item.t_msg_number ?? "—"}</div>
+                            <div>Order: {item.order_msg ?? "—"}</div>
+                          </div>
+                        </td>
+                        <td>
+                          <div>
+                            <div>Order start: {item.order_start_date ? formatDate(item.order_start_date).split(",")[0] : "—"}</div>
+                            <div>Order end: {item.order_end_date ? formatDate(item.order_end_date).split(",")[0] : "—"}</div>
+                          </div>
                         </td>
                         <td>
                           <span className="tokens-badge" title="Total Tokens">
@@ -887,6 +909,7 @@ export default function WhatsItemsModal({ isOpen, onClose, user }) {
                 <option key={pkg.id} value={pkg.id}>
                   {pkg.name?.en || pkg.name?.ar || `Package #${pkg.id}`}
                   {pkg.is_template ? " - Templates" : ""}
+                  {pkg.type === "confirmation_order" ? " - Order Confirmation" : ""}
                 </option>
               ))}
             </select>

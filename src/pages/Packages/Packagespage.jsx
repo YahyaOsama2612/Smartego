@@ -30,10 +30,11 @@ const PACKAGES_ENDPOINT = "https://bcknd.smartego.org/api/admin/packages";
 // NOTE: only `per_page` is documented on /admin/packages. `search` is
 // included here to keep the same filtering flow as the other admin
 // pages — drop it if the backend doesn't support it.
-const buildQueryParams = ({ search, perPage }) => {
+const buildQueryParams = ({ search, perPage, type }) => {
   const params = {};
   if (search && search.trim()) params.search = search.trim();
   if (perPage) params.per_page = Number(perPage);
+  if (type) params.type = type;
   return params;
 };
 
@@ -71,7 +72,25 @@ const findOptionLabel = (options, id) => {
   return match ? match.name : `#${id}`;
 };
 
-const TYPE_LABELS = { whats: "WhatsApp", face: "Messenger", instagram: "Instagram", all: "All" };
+const TYPE_LABELS = {
+  whats: "WhatsApp",
+  face: "Messenger",
+  all: "All",
+  instagram: "Instagram",
+  telegram: "Telegram",
+  tiktok: "TikTok",
+  confirmation_order: "Order Confirmation",
+};
+
+const PACKAGE_TYPES = [
+  ["whats", "WhatsApp"],
+  ["face", "Messenger"],
+  ["all", "All"],
+  ["instagram", "Instagram"],
+  ["telegram", "Telegram"],
+  ["tiktok", "TikTok"],
+  ["confirmation_order", "Order Confirmation"],
+];
 
 export function PackagesPage() {
   // Using the generic useCrud hook against the live admin/packages endpoint
@@ -97,6 +116,7 @@ export function PackagesPage() {
     useTaxDiscountOptions();
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [typeFilter, setTypeFilter] = useState("");
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
   const isFirstRun = useRef(true);
@@ -118,6 +138,7 @@ export function PackagesPage() {
             ...buildQueryParams({
               search: searchTerm,
               perPage,
+              type: typeFilter,
             }),
           },
           { merge: false },
@@ -130,7 +151,7 @@ export function PackagesPage() {
 
     return () => clearTimeout(handle);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchTerm, perPage]);
+  }, [searchTerm, perPage, typeFilter]);
 
   const goToPage = (nextPage) => {
     if (nextPage < 1) return;
@@ -141,6 +162,7 @@ export function PackagesPage() {
         ...buildQueryParams({
           search: searchTerm,
           perPage,
+          type: typeFilter,
         }),
       },
       { merge: false },
@@ -183,7 +205,7 @@ export function PackagesPage() {
     months: pkg.months ?? "",
     discountId: pkg.discount_id ?? "",
     taxId: pkg.tax_id ?? "",
-    type: ["whats", "face", "instagram", "all"].includes(pkg.type) ? pkg.type : "all",
+    type: PACKAGE_TYPES.some(([value]) => value === pkg.type) ? pkg.type : "all",
     isTemplate: Boolean(pkg.is_template),
   });
 
@@ -231,7 +253,7 @@ export function PackagesPage() {
     ) {
       errors.months = "A valid number of months is required";
     }
-    if (!["whats", "face", "instagram", "all"].includes(formData.type)) {
+    if (!PACKAGE_TYPES.some(([value]) => value === formData.type)) {
       errors.type = "Please select a valid package type";
     }
 
@@ -312,6 +334,19 @@ export function PackagesPage() {
         </div>
 
         <div className="toolbar-filters">
+          <div className="filter-group">
+            <Filter size={16} className="filter-icon" />
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              className="filter-select"
+            >
+              <option value="">All types</option>
+              {PACKAGE_TYPES.map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </div>
           <div className="filter-group">
             <Filter size={16} className="filter-icon" />
             <select
@@ -580,6 +615,9 @@ export function PackagesPage() {
                 <option value="whats">WhatsApp</option>
                 <option value="face">Messenger</option>
                 <option value="instagram">Instagram</option>
+                <option value="telegram">Telegram</option>
+                <option value="tiktok">TikTok</option>
+                <option value="confirmation_order">Order Confirmation</option>
                 <option value="all">All</option>
               </select>
               {formErrors.type && (
